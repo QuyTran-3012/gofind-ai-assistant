@@ -59,6 +59,7 @@ Nhật ký quyết định của GoFind AI Assistant: giả định, quyết đ�
 - Claude Code soạn phân tích đề, thiết kế và kế hoạch làm việc; người nộp đọc và duyệt ngày 2026-12-17.
 - Codex viết code từng phần. Claude review diff, chạy lại test rồi mới commit.
 - Claude Code viết `ARCHITECTURE.md`, `DECISIONS.md` và bảng kiểm nộp bài từ code. Codex sửa các vấn đề trong lần review ngày 2026-12-18 và chạy các kiểm tra tự động.
+- Quy trình làm việc nằm trong `docs/`: phân tích đề và thiết kế đã duyệt ([docs/design.md](docs/design.md), mục 17 ghi ý review nào nhận, ý nào bỏ), kế hoạch 16 task có interface và test cho từng task ([docs/implementation-plan.md](docs/implementation-plan.md)), hai bản review ([docs/design-review.md](docs/design-review.md), [docs/implementation-plan-review.md](docs/implementation-plan-review.md)), nhật ký ai làm file nào bằng skill gì ([docs/skill-log.md](docs/skill-log.md)), và sơ đồ chi tiết ([docs/architecture.md](docs/architecture.md), [docs/system-design.md](docs/system-design.md)). Đề gốc không đưa vào.
 - Phần người nộp tự kiểm tra (đọc code, chạy app, thử nhiệm vụ mẫu): **CHƯA CÓ**, người nộp tự điền.
 
 ## Kết quả đánh giá lịch sử
@@ -82,7 +83,7 @@ Nhật ký quyết định của GoFind AI Assistant: giả định, quyết đ�
 ## Kiểm tra bản nộp, ngày 2026-12-18
 
 - Vitest đạt 1.533/1.533; test ngày giờ đạt 222/222 ở cả hai múi giờ UTC và America/New_York. Typecheck và lint đạt.
-- Playwright theo đề (model giả, server riêng) đạt 38/38.
+- Playwright theo đề (model giả, server riêng) đạt 43/43, gồm một test cho mỗi chức năng bắt buộc 1–7 và cho các cổng loại 1, 2, 3, 4 và 6.
 - Docker từ gói nộp sạch: `docker compose build --no-cache` rồi `docker compose up -d`. Build khoảng 1 phút khi image `node:22-slim` đã có sẵn trên máy. Container báo healthy và chạy được câu mẫu ở chế độ mock. Search Brief còn sau `docker compose restart`, log không có số điện thoại đầy đủ.
 - Nhiệm vụ mẫu chạy qua giao diện với model thật (`gpt-4.1-mini`, endpoint tương thích OpenAI) tới bước xác nhận đặt lịch. Chỉ có 1 lần gọi model (planner, S0): 333 token vào, 117 token ra, tổng 450 trên ngân sách 2.500. S1–S8 chạy bằng code. Số token lấy từ `usage` của nhà cung cấp, và nhật ký không chứa key.
 
