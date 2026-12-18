@@ -1045,3 +1045,50 @@ test("giả định không lặp khi nhiều phần chưa rõ cùng loại", asy
   expect(texts.length).toBeGreaterThan(0);
   expect(new Set(texts).size).toBe(texts.length);
 });
+
+test("'gửi tin nhắn nháp đó' sau khi đặt lịch căn 2 gửi đúng nháp của căn 2", async () => {
+  const ls = homes();
+  ls[0].viewing_slots = [sunday];
+  replace(ls);
+  const r = await handleTurn({ text: sample });
+  const booked = await handleTurn({ choice: slot(r, "home-2") });
+  await confirmCard(booked.confirmation!);
+  const sent = await handleTurn({ text: "gửi tin nhắn nháp đó cho chủ nhà" });
+  expect(sent.confirmation?.params).toMatchObject({ action: "send_message", listing_id: "home-2" });
+  expect(JSON.stringify(sent.confirmation?.params)).toContain("Căn thử 2");
+  // The card sends the draft just shown, which names the booked time.
+  expect(sent.confirmation?.params).toMatchObject({ body: booked.draft });
+});
+
+test("'Căn thứ 2 đi' không kèm việc gì thì hỏi muốn làm gì với căn 2, không tìm lại", async () => {
+  const first = await handleTurn({ text: sample });
+  const second = first.cards[1].listing_id;
+  const plans = count("plans");
+  const r = await handleTurn({ text: "Căn thứ 2 đi" });
+  expect(count("plans")).toBe(plans);
+  expect(r.question).toBeTruthy();
+  expect(r.text).toContain(getListing(second)!.title);
+  const steps = r.quick.map((q) => (q.choice.type === "pick" ? [q.choice.listing_id, q.choice.step] : null));
+  expect(steps).toEqual([
+    [second, "listing_detail"],
+    [second, "book_viewing"],
+    [second, "draft_message"],
+  ]);
+  const booked = await handleTurn({ choice: r.quick[1].choice });
+  expect(booked.quick.some((q) => q.choice.type === "slot" && q.choice.listing_id === second)).toBe(true);
+});
+
+test.each([
+  ["ngân sách tối đa 1 tỏi 2", "1.200.000.000"],
+  ["tối đa 500k", "500.000"],
+])("ngân sách ngoài khoảng '%s' nêu số đã hiểu và hỏi lại, không báo ngoài phạm vi", async (text, amount) => {
+  save(criteria());
+  const plans = count("plans");
+  const r = await handleTurn({ text });
+  const all = [r.text, r.question, ...r.assumptions.map((a) => a.text)].join(" ");
+  expect(all).not.toContain("ngoài phạm vi");
+  expect(r.text).toContain(amount);
+  expect(r.question).toMatch(/ngân sách tối đa bao nhiêu/i);
+  expect(loadBrief("renter", now).budget_max.value).toBe(12_000_000);
+  expect(count("plans")).toBe(plans);
+});

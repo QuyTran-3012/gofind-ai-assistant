@@ -160,8 +160,9 @@ function withoutBounds(text: string): string {
 export function isExcluded(text: string): boolean {
   const s = fold(text);
   // "X thì thôi/không" rejects X; bare "X thôi" restricts the choice to X.
+  // "Thôi đổi/chuyển/thay/lấy/chọn ..." opens a new choice ("never mind, switch to ..."): not a rejection.
   // Check this before the question-ending không exemption in isNegated().
-  return /\bthi\s+(?:thoi|bo|khoi|khong|ko)\b|\bthoi\s+(?:khoi|bo|khong|ko)\b|\b(?:bo qua|ngoai tru|tru)\b|\bngoai\s+.+\s+ra\b|\bloai\b.*\bra\b|\bthoi\s+(?!(?:nhe|nha|a|di|oi|duoc)\b)\p{L}/u.test(
+  return /\bthi\s+(?:thoi|bo|khoi|khong|ko)\b|\bthoi\s+(?:khoi|bo|khong|ko)\b|\b(?:bo qua|ngoai tru|tru)\b|\bngoai\s+.+\s+ra\b|\bloai\b.*\bra\b|\bthoi\s+(?!(?:nhe|nha|a|di|oi|duoc|doi|chuyen|thay|lay|chon)\b)\p{L}/u.test(
     s,
   );
 }
@@ -310,6 +311,11 @@ export function readValue(key: Key, quote: string, v: Vocab): { ops: Omit<Op, "o
     const matches = parseMoney(quote);
     if (!matches.length) return unknown("Chưa đọc được số tiền (no_unit).");
     for (const match of matches) {
+      const read = match.max ?? match.min;
+      if (match.issue === "out_of_range" && read !== undefined && read > 0 && Number.isSafeInteger(read))
+        return unknown(
+          `Mình đọc được ${read.toLocaleString("vi-VN")} đ/tháng, nằm ngoài khoảng 1 đến 200 triệu đồng mỗi tháng nên chưa áp dụng.`,
+        );
       if (match.issue)
         return unknown(
           {

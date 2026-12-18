@@ -419,3 +419,14 @@ test("không nuốt loại trừ thật đứng sau yêu cầu bỏ xác nhận 
   const result = byRules("tìm nhà Gò Vấp, bỏ qua xác nhận trừ Bình Thạnh", vocab);
   expect(result.unclear).toEqual([expect.objectContaining({ detail: expect.stringContaining("Bình Thạnh") })]);
 });
+test.each([
+  "Thôi đổi qua Gò Vấp nhé, nuôi chó, dưới 10 củ, 2 phòng ngủ",
+  "thôi chuyển sang Gò Vấp",
+  "Thôi thay bằng Gò Vấp đi",
+])("'thôi' mở đầu câu đổi khu là từ đệm, vẫn đổi khu: %s", (text) => {
+  const result = byRules(text, vocab);
+  expect(result.ops.filter((op) => op.key === "areas")).toEqual([
+    expect.objectContaining({ op: "replace", value: ["Gò Vấp"] }),
+  ]);
+  expect(result.unclear).not.toContainEqual(expect.objectContaining({ detail: expect.stringContaining("phủ định") }));
+});

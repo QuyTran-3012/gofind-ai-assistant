@@ -69,6 +69,20 @@ function selected(p: Plan, s: PlanState): string {
   const slotStep = byTool(p, "listings.getSlots");
   return (slotStep ? (resolve(slotStep.inputs.listing_id, p, s) as string) : null) ?? ranked(p, s)[0]?.id;
 }
+/** The user's next booked viewing of this home, so a later message still names the agreed time. */
+function bookedSlot(listingId: string): string | null {
+  const s = getSettings();
+  const now = Date.parse(s.now);
+  const rows = db()
+    .prepare("SELECT slot FROM bookings WHERE listing_id = ? AND user_id = ?")
+    .all(listingId, userId(s)) as { slot: string }[];
+  return (
+    rows
+      .map((row) => row.slot)
+      .filter((slot) => Date.parse(slot) > now)
+      .sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null
+  );
+}
 function draft(listingId: string, b: Brief, slot: string | null, sending = false): string {
   return renderDraft(active(listingId), b, slot, sending);
 }
@@ -251,12 +265,16 @@ const tools: Record<string, (c: Context) => unknown | Promise<unknown>> = {
         (t) => t.needs_confirmation && t.output_schema.required?.includes("booking_id"),
       );
       let slot: string | null = null;
-      let listingId = selected(p, s) ?? (input.listing_id as string);
+      // Without a slot step the card sends the S6 draft, so it names the home that draft was written for.
+      let listingId = byTool(p, "listings.getSlots")
+        ? selected(p, s)
+        : ((input.listing_id as string | undefined) ?? selected(p, s));
       if (bookingStep && s.steps[bookingStep.id].status === "done") {
         const proposal = output(s, bookingStep.depends_on[0]).params as Extract<Commit, { action: "book_viewing" }>;
         listingId = proposal.listing_id;
         slot = proposal.slot;
       }
+      slot ??= bookedSlot(listingId);
       params = { action: "send_message", listing_id: listingId, body: refreshDraft(p, s, listingId, slot, true) };
     }
     assertEpoch(epoch);

@@ -724,3 +724,13 @@ test("model bỏ khu vực và đích đến: code bù từ luật, và add khu 
   expect(result.ops).toContainEqual(expect.objectContaining({ op: "set", key: "areas", value: ["Gò Vấp"] }));
   expect(result.ops).toContainEqual(expect.objectContaining({ key: "commute_to" }));
 });
+test("model: 'Thôi đổi qua Gò Vấp' giữ cả khu vực, thú cưng, ngân sách và số phòng", async () => {
+  const result = await modelUnderstanding("Thôi đổi qua Gò Vấp nhé, nuôi chó, dưới 10 củ, 2 phòng ngủ", [
+    { op: "replace", key: "areas", quote: "Gò Vấp" },
+    { op: "set", key: "pets", quote: "nuôi chó" },
+    { op: "set", key: "budget_max", quote: "dưới 10 củ" },
+    { op: "set", key: "bedrooms", quote: "2 phòng ngủ" },
+  ]);
+  expect(result.ops.map((op) => op.key).sort()).toEqual(["areas", "bedrooms", "budget_max", "pets"]);
+  expect(result.ops.find((op) => op.key === "areas")).toMatchObject({ op: "replace", value: ["Gò Vấp"] });
+});

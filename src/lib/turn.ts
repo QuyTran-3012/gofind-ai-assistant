@@ -82,6 +82,19 @@ function latest(waitingOnly = false): Loaded | null {
   }
   return null;
 }
+/** The newest draft of this session, which a sentence such as "gửi tin nhắn nháp đó" refers to. */
+function latestDraft(): { listing_id: string; draft: string } | null {
+  const s = getSettings();
+  const rows = db()
+    .prepare("SELECT id FROM plans WHERE session_id = ? AND user_id = ? ORDER BY rowid DESC")
+    .all(s.sessionId, userId(s)) as { id: string }[];
+  for (const row of rows) {
+    const loaded = loadPlan(row.id);
+    const draft = loaded && output<{ listing_id: string; draft: string }>(loaded, "message.renderTemplate");
+    if (draft) return draft;
+  }
+  return null;
+}
 function output<T>(l: Loaded, tool: string): T | null {
   const step = l.plan.subtasks.find((t) => t.allowed_tools.includes(tool));
   return step ? ((l.state.steps[step.id]?.output as T) ?? null) : null;
@@ -778,12 +791,25 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
     assertEpoch(epoch);
     // Nothing in the message became a criterion, step, listing or date: state what the assistant covers instead of
     // searching every listing with an empty brief.
-    if (!u.ops.length && !u.steps.length && u.ref === null && !u.when) u.steps = ["out_of_scope"];
+    // A criterion the user stated but whose value cannot be used is asked about, not called out of scope.
+    const unusable = u.unclear.find((x) => x.kind === "vague_value" && x.key);
+    const bare = !u.ops.length && !u.steps.length && u.ref === null && !u.when;
+    if (bare && !unusable) u.steps = ["out_of_scope"];
     const mode: Reply["mode"] = u.source === "model" ? "model" : rt().model ? "rules" : "mock";
     const respond = (r: Reply) => {
       r.mode = mode;
       return done(r);
     };
+    if (bare && unusable?.key) {
+      const label = criterionLabels[unusable.key].toLowerCase();
+      return respond({
+        ...empty(),
+        text: unusable.detail,
+        question: unusable.key.startsWith("budget_")
+          ? `Bạn muốn đặt ${label} bao nhiêu mỗi tháng`
+          : `Bạn muốn đặt ${label} thế nào`,
+      });
+    }
     const info =
       u.steps.length &&
       u.steps.every((x) => ["listing_detail", "show_new", "deposit_guide", "out_of_scope"].includes(x));
@@ -797,6 +823,23 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
       r.question = "Bạn chọn căn nào";
       r.quick = pickButtons(shown?.ids ?? [], u.steps.includes("book_viewing") ? "book_viewing" : "listing_detail");
       return respond(r);
+    }
+    // A bare reference ("căn thứ 2 đi") names a home but no action: ask which action instead of searching again.
+    if (selected && u.ref !== null && !u.ops.length && !u.steps.length && !u.when) {
+      const home = getListing(selected);
+      if (home?.status === "active") {
+        const r = empty();
+        r.text = `Bạn đang chọn căn số ${u.ref}: "${home.title}".`;
+        r.question = "Bạn muốn xem chi tiết, đặt lịch xem hay soạn tin cho chủ nhà";
+        r.quick = (
+          [
+            ["Xem chi tiết", "listing_detail"],
+            ["Đặt lịch xem", "book_viewing"],
+            ["Soạn tin cho chủ nhà", "draft_message"],
+          ] as const
+        ).map(([label, step]) => ({ label, choice: { type: "pick" as const, listing_id: home.id, step } }));
+        return respond(r);
+      }
     }
     if (info) {
       if (u.steps.includes("show_new"))
@@ -912,7 +955,11 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
       ? { ...u, steps: u.steps.filter((x) => x !== "book_viewing" && x !== "send_message") }
       : u;
     if (!understood.steps.length) understood.steps = ["search"];
-    const l = await begin(understood, planId, turn, epoch, null, u.ref !== null ? (selected ?? null) : null);
+    // Sending without a rank or new criteria means the draft already shown, not the top-ranked home.
+    const drafted =
+      u.ref === null && !searches && !u.ops.length && understood.steps.includes("send_message") ? latestDraft() : null;
+    const target = u.ref !== null ? (selected ?? null) : (drafted?.listing_id ?? null);
+    const l = await begin(understood, planId, turn, epoch, null, target);
     return respond(
       replyFor(epoch, l, loadBrief(uid, s.now), {
         searched: true,
