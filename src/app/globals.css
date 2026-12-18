@@ -1,0 +1,782 @@
+/*
+ * GoFind design tokens. Task 13 chép khối này vào đầu src/app/globals.css.
+ * Ba tầng: primitive -> semantic -> component.
+ * Component chỉ dùng tầng 2 và 3. Cách dùng: design-system.md.
+ */
+:root {
+  /* ---------- 1. Primitive: giá trị gốc, không dùng thẳng trong component ---------- */
+  --white: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-900: #0f172a;
+  --teal-50: #f0fdfa;
+  --teal-200: #99f6e4;
+  --teal-700: #0f766e;
+  --teal-800: #115e59;
+  --sky-50: #f0f9ff;
+  --sky-700: #0369a1;
+  --green-50: #f0fdf4;
+  --green-700: #15803d;
+  --amber-50: #fffbeb;
+  --amber-600: #d97706;
+  --amber-800: #92400e;
+  --red-50: #fef2f2;
+  --red-700: #b91c1c;
+  --red-800: #991b1b;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --size-12: 0.75rem;
+  --size-14: 0.875rem;
+  --size-16: 1rem;
+  --size-18: 1.125rem;
+
+  /* ---------- 2. Semantic: đặt tên theo mục đích ---------- */
+  --color-page: var(--slate-50);
+  --color-surface: var(--white);
+  --color-surface-muted: var(--slate-100);
+  --color-text: var(--slate-900);
+  --color-text-muted: var(--slate-600);
+  --color-line: var(--slate-200); /* đường chia trang trí */
+  --color-control-line: var(--slate-500); /* viền ô nhập, nút: cần 3:1 */
+
+  --color-action: var(--teal-700);
+  --color-action-hover: var(--teal-800);
+  --color-on-action: var(--white);
+  --color-action-soft: var(--teal-50);
+  --color-action-line: var(--teal-200);
+  --color-danger-action: var(--red-700);
+  --color-danger-action-hover: var(--red-800);
+  --color-on-danger: var(--white);
+  --color-focus: var(--sky-700);
+
+  --color-info: var(--sky-700);
+  --color-info-bg: var(--sky-50);
+  --color-success: var(--green-700);
+  --color-success-bg: var(--green-50);
+  --color-warning: var(--amber-800);
+  --color-warning-bg: var(--amber-50);
+  --color-warning-line: var(--amber-600);
+  --color-danger: var(--red-700);
+  --color-danger-bg: var(--red-50);
+  --color-neutral: var(--slate-600);
+  --color-neutral-bg: var(--slate-100);
+
+  --text-label: 600 var(--size-12) / 1.4 var(--font-sans);
+  --text-small: 400 var(--size-14) / 1.5 var(--font-sans);
+  --text-body: 400 var(--size-16) / 1.55 var(--font-sans);
+  --text-strong: 600 var(--size-16) / 1.45 var(--font-sans);
+  --text-heading: 700 var(--size-18) / 1.35 var(--font-sans);
+  --text-code: 400 var(--size-14) / 1.5 var(--font-mono);
+
+  --gap-tight: var(--space-1);
+  --gap-inline: var(--space-2);
+  --gap-stack: var(--space-3);
+  --gap-section: var(--space-6);
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --radius-pill: 999px;
+  --shadow-overlay: 0 12px 32px rgb(15 23 42 / 0.18);
+  --focus-ring: 2px solid var(--color-focus);
+  --focus-offset: 2px;
+  --motion-fast: 120ms ease-out;
+
+  /* ---------- 3. Component: chỉ có khi một component cần giá trị riêng ---------- */
+  --control-height: 44px;
+  --control-padding-x: var(--space-4);
+  --topbar-height: 56px;
+  --panel-width: 400px;
+  --card-padding: var(--space-4);
+  --bubble-max-width: 80%;
+  --bubble-user-bg: var(--color-action-soft);
+  --bubble-user-line: var(--color-action-line);
+  --confirm-bg: var(--color-warning-bg);
+  --confirm-line: var(--color-warning-line);
+  --draft-line: var(--color-control-line);
+  --badge-padding: 2px var(--space-2);
+  --meter-height: 8px;
+  --meter-track: var(--color-surface-muted);
+  --meter-fill: var(--color-action);
+  --meter-fill-high: var(--color-warning);
+  --dialog-width: 480px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: var(--text-body);
+  color: var(--color-text);
+  background: var(--color-page);
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+h1,
+h2 {
+  font: var(--text-heading);
+  margin: 0 0 var(--gap-stack);
+}
+h3,
+strong {
+  font: var(--text-strong);
+}
+h3 {
+  margin: 0 0 var(--gap-inline);
+}
+p {
+  margin: var(--gap-inline) 0;
+}
+small,
+summary,
+th,
+td {
+  font: var(--text-small);
+}
+small,
+.muted-text {
+  color: var(--color-text-muted);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  min-height: var(--control-height);
+  max-width: 100%;
+}
+button {
+  padding: var(--gap-inline) var(--control-padding-x);
+  min-width: var(--control-height);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+  /* Mỗi yêu cầu khoá mọi nút vài chục ms: hoãn đổi màu để nút không nháy. */
+  transition:
+    opacity 0s 300ms,
+    background-color 0s 300ms;
+}
+button.primary {
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+input,
+select,
+textarea {
+  width: 100%;
+  padding: var(--gap-inline);
+  /* 16px kể cả khi nằm trong label 14px, để iOS không tự phóng to. */
+  font: var(--text-body);
+}
+textarea {
+  min-height: calc(var(--control-height) * 2);
+  resize: vertical;
+}
+input,
+select,
+textarea {
+  font-weight: 400;
+}
+/* Như nút ở trên: trình duyệt làm mờ select và ẩn icon lịch ngay khi khoá, nên cũng hoãn lại. */
+select:disabled {
+  opacity: 0.65;
+  transition: opacity 0s 300ms;
+}
+input::-webkit-calendar-picker-indicator {
+  transition: visibility 0s;
+}
+input:disabled::-webkit-calendar-picker-indicator {
+  visibility: hidden;
+  transition-delay: 300ms;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+label {
+  display: grid;
+  gap: var(--gap-tight);
+  font: var(--text-small);
+  font-weight: 600;
+}
+form {
+  display: grid;
+  gap: var(--gap-inline);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  margin: var(--gap-inline) 0;
+}
+.topbar {
+  width: 100%;
+  min-height: var(--topbar-height);
+  display: grid;
+  /* Ba nhóm cài đặt dồn về trái; cột cuối nhận phần thừa. */
+  grid-template-columns: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-stack) var(--space-6);
+  padding: var(--gap-stack) var(--card-padding);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.topbar > .brand {
+  grid-area: 1 / 1;
+}
+/* Nút mở drawer và đầu drawer chỉ dùng ở màn hẹp. */
+.topbar .drawer-toggle,
+.drawer-head {
+  display: none;
+}
+.topbar .actions {
+  margin: 0;
+}
+.topbar form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  align-content: start;
+  max-width: 100%;
+}
+.topbar form > small,
+.topbar form > .error {
+  flex-basis: 100%;
+  /* Câu trạng thái dài không được nới rộng cột. */
+  width: 0;
+  min-width: 100%;
+}
+.topbar select,
+.topbar input {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.topbar input[name="task-id"] {
+  width: calc(var(--control-height) * 3);
+}
+.brand {
+  display: grid;
+  padding-right: var(--gap-stack);
+}
+.brand strong {
+  font: var(--text-heading);
+  color: var(--color-action);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width);
+  align-items: start;
+}
+.workspace > *,
+.message,
+.panel-content,
+.listing-stack {
+  min-width: 0;
+}
+.chat {
+  padding: var(--card-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack);
+  min-height: 0;
+}
+.chat-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+}
+.chat-heading h1 {
+  margin: 0;
+}
+.chat-heading p {
+  color: var(--color-text-muted);
+  margin: 0;
+  font: var(--text-small);
+}
+.mode-banner {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  border-radius: var(--radius-control);
+  padding: var(--gap-inline) var(--card-padding);
+  font: var(--text-small);
+}
+.messages {
+  display: grid;
+  align-content: start;
+  gap: var(--gap-section);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.message {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-surface);
+  padding: var(--card-padding);
+  background: var(--color-surface);
+  max-width: var(--bubble-max-width);
+}
+.message.user {
+  background: var(--bubble-user-bg);
+  border-color: var(--bubble-user-line);
+  justify-self: end;
+}
+.plain {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.listing-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--gap-stack);
+}
+.card,
+.listing-card {
+  padding: var(--card-padding);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+}
+.listing-card {
+  margin-top: var(--gap-stack);
+}
+.listing-card strong {
+  font-variant-numeric: tabular-nums;
+}
+.listing-card.best {
+  border-color: var(--color-action);
+}
+.badge {
+  display: inline-block;
+  font: var(--text-label);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral);
+  border-radius: var(--radius-pill);
+  padding: var(--badge-padding);
+  margin: var(--gap-tight) 0;
+}
+.badge.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.badge.info {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+.badge.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.badge.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.confirm-card {
+  margin-top: var(--gap-stack);
+  padding: var(--card-padding);
+  border: 2px solid var(--confirm-line);
+  background: var(--confirm-bg);
+  border-radius: var(--radius-surface);
+}
+.confirm-card .badge {
+  background: var(--color-surface);
+}
+.muted {
+  background: var(--color-surface-muted);
+}
+.draft {
+  border: 1px dashed var(--draft-line);
+  padding: var(--card-padding);
+  border-radius: var(--radius-control);
+  margin: var(--gap-stack) 0;
+}
+.assumption {
+  color: var(--color-info);
+}
+.composer {
+  padding-top: var(--gap-stack);
+  border-top: 1px solid var(--color-line);
+}
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-inline);
+}
+.composer-row textarea {
+  min-height: var(--control-height);
+  height: calc(var(--control-height) + var(--space-4));
+  max-height: 30dvh;
+}
+.actions.stale button:disabled {
+  cursor: default;
+}
+.side-panel {
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-line);
+  min-width: 0;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  padding: var(--gap-stack);
+  border-bottom: 1px solid var(--color-line);
+}
+.side-head {
+  position: sticky;
+  top: 0;
+  /* Nút đang tắt có opacity nên sẽ vẽ đè lên nếu thiếu z-index. */
+  z-index: 1;
+  background: var(--color-surface);
+}
+.tabs button {
+  flex: 1;
+  white-space: nowrap;
+  font: var(--text-small);
+  padding: var(--gap-inline);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--color-action);
+  border-color: var(--color-action);
+  background: var(--color-action-soft);
+  font-weight: 600;
+}
+.panel-content {
+  padding: var(--card-padding);
+  overflow-wrap: anywhere;
+}
+.criterion {
+  padding: var(--gap-stack) 0;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: var(--gap-stack);
+}
+.steps {
+  padding-left: var(--gap-section);
+}
+.steps li {
+  padding: var(--gap-stack) 0;
+}
+pre,
+.table-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+pre {
+  font: var(--text-code);
+  padding: var(--gap-stack);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-control);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: var(--gap-inline);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  white-space: nowrap;
+}
+summary {
+  cursor: pointer;
+  min-height: var(--control-height);
+  padding: var(--gap-inline) 0;
+}
+details {
+  margin: var(--gap-inline) 0;
+}
+meter {
+  width: 100%;
+  height: var(--meter-height);
+  display: block;
+}
+meter::-webkit-meter-bar {
+  background: var(--meter-track);
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--meter-fill);
+}
+meter.high::-webkit-meter-optimum-value {
+  background: var(--meter-fill-high);
+}
+meter::-moz-meter-bar {
+  background: var(--meter-fill);
+}
+meter.high::-moz-meter-bar {
+  background: var(--meter-fill-high);
+}
+dialog {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-overlay);
+  padding: var(--card-padding);
+  width: var(--dialog-width);
+  max-width: calc(100% - var(--gap-section));
+  max-height: calc(100dvh - var(--gap-section));
+  overflow-y: auto;
+}
+dialog::backdrop {
+  background: var(--color-text);
+  opacity: 0.4;
+}
+.feedback {
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.error {
+  color: var(--color-danger);
+}
+.empty {
+  color: var(--color-text-muted);
+  padding: var(--gap-section) 0;
+}
+.startup {
+  max-width: var(--dialog-width);
+  padding: var(--gap-section);
+  margin: auto;
+}
+.skip-link {
+  position: absolute;
+  top: var(--gap-inline);
+  left: var(--gap-inline);
+  background: var(--color-surface);
+  color: var(--color-action);
+  padding: var(--gap-stack);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+@media (min-width: 900px) {
+  body {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .topbar {
+    flex: none;
+    max-height: 50dvh;
+    overflow-y: auto;
+  }
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .topbar-controls {
+    display: contents;
+  }
+  .topbar .session {
+    grid-area: 1 / 2 / 2 / -1;
+    justify-self: end;
+  }
+  .messages,
+  .side-panel {
+    overscroll-behavior: contain;
+  }
+  .side-panel {
+    /* Gỡ kiểu mặc định của popover: ở màn rộng đây là cột bình thường. */
+    display: block;
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--color-line);
+    color: inherit;
+    overflow-y: auto;
+    scroll-padding-top: calc(var(--control-height) * 2);
+  }
+  .chat-heading p {
+    display: none;
+  }
+  /* Lề trang: mép ngoài cùng rộng hơn đệm bên trong một chút. */
+  .topbar,
+  .chat {
+    padding-left: var(--space-6);
+  }
+  .topbar {
+    padding-right: var(--space-6);
+  }
+  .side-panel {
+    padding-right: var(--space-2);
+  }
+}
+/* Màn hẹp: ba nhóm không đủ chỗ trên một hàng, xếp thành hai cột. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .topbar {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  }
+}
+/* Dùng chuột: nút gọn hơn. Màn cảm ứng giữ vùng chạm 44px. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --control-height: 36px;
+  }
+  button {
+    font: var(--text-small);
+    padding-block: var(--space-1);
+  }
+  input,
+  select {
+    padding-block: var(--space-1);
+  }
+}
+@media (max-width: 899px) {
+  body {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace {
+    flex: 1;
+    min-height: 420px;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .topbar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-inline);
+  }
+  .topbar > .brand {
+    margin-right: auto;
+  }
+  .topbar .drawer-toggle {
+    display: block;
+  }
+  .topbar-controls:popover-open,
+  .side-panel:popover-open {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(360px, 100% - var(--space-6) * 2);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-left: 1px solid var(--color-line);
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-overlay);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .topbar-controls:popover-open {
+    display: grid;
+    align-content: start;
+    gap: var(--gap-section);
+    padding: 0 var(--card-padding) var(--card-padding);
+  }
+  .topbar-controls .drawer-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: var(--gap-stack);
+    background: var(--color-surface);
+  }
+  .side-panel:popover-open {
+    display: block;
+    padding: 0;
+  }
+  .topbar-controls::backdrop,
+  .side-panel::backdrop {
+    background: var(--color-text);
+    opacity: 0.4;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .side-panel .drawer-head {
+    padding: var(--gap-stack) var(--gap-stack) 0;
+  }
+  .chat-heading p {
+    display: none;
+  }
+  .message {
+    width: 100%;
+    max-width: none;
+  }
+}
+button,
+summary,
+a {
+  touch-action: manipulation;
+}
+dialog {
+  overscroll-behavior: contain;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.message,
+.listing-card,
+.confirm-card {
+  overflow-wrap: anywhere;
+}
+
+.actions button[aria-pressed="true"] {
+  background: var(--color-action-soft);
+  border: 2px solid var(--color-action);
+  color: var(--color-action);
+  font-weight: 700;
+  text-decoration: underline;
+}

@@ -1,0 +1,17 @@
+node_modules
+.next
+.data
+.git
+.env
+.env.*
+docs
+.claude
+.agents
+.codex
+*.md
+*.tsbuildinfo
+coverage
+graphify-out
+.graphifyignore
+test-results
+e2e-results
