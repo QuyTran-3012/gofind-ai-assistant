@@ -1092,3 +1092,46 @@ test.each([
   expect(loadBrief("renter", now).budget_max.value).toBe(12_000_000);
   expect(count("plans")).toBe(plans);
 });
+
+test("chọn giá trị vừa nêu ở câu hỏi mâu thuẫn vẫn làm tiếp các bước đặt lịch và soạn nháp của câu", async () => {
+  save([{ op: "set", key: "areas", value: ["Quận 3"], quote: "Quận 3", inferred: false }]);
+  const r = await handleTurn({ text: sample });
+  const pick = r.quick.find((q) => q.label === "Bình Thạnh");
+  expect(pick?.choice.type).toBe("brief");
+  const chosen = await handleTurn({ choice: pick!.choice });
+  expect(loadBrief("renter", now).areas.value).toEqual(["Bình Thạnh"]);
+  expect(chosen.cards.length).toBeGreaterThan(0);
+  expect(chosen.quick.some((q) => q.choice.type === "slot")).toBe(true);
+  expect(chosen.draft).toBeTruthy();
+});
+
+test("gõ tin mới sau câu hỏi mâu thuẫn thì nút cũ chỉ đổi tiêu chí, không kéo theo yêu cầu cũ", async () => {
+  save([{ op: "set", key: "areas", value: ["Quận 3"], quote: "Quận 3", inferred: false }]);
+  const r = await handleTurn({ text: sample });
+  const pick = r.quick.find((q) => q.label === "Bình Thạnh")!;
+  await handleTurn({ text: "tìm nhà" });
+  const chosen = await handleTurn({ choice: pick.choice });
+  expect(loadBrief("renter", now).areas.value).toEqual(["Bình Thạnh"]);
+  expect(chosen.quick.some((q) => q.choice.type === "slot")).toBe(false);
+  expect(chosen.draft).toBeFalsy();
+});
+
+test("hai tiêu chí mâu thuẫn: chọn xong cả hai mới làm tiếp các bước của câu", async () => {
+  save([
+    { op: "set", key: "areas", value: ["Quận 3"], quote: "Quận 3", inferred: false },
+    { op: "set", key: "budget_max", value: 15_000_000, quote: "15 triệu", inferred: false },
+  ]);
+  let r = await handleTurn({ text: sample });
+  const answered: string[] = [];
+  for (let i = 0; i < 2 && r.question?.includes("vừa nêu"); i++) {
+    const pick = r.quick[1];
+    answered.push(pick.label);
+    r = await handleTurn({ choice: pick.choice });
+    if (i === 0) expect(r.quick.some((q) => q.choice.type === "slot")).toBe(false);
+  }
+  expect(answered).toHaveLength(2);
+  expect(loadBrief("renter", now).areas.value).toEqual(["Bình Thạnh"]);
+  expect(loadBrief("renter", now).budget_max.value).toBe(12_000_000);
+  expect(r.quick.some((q) => q.choice.type === "slot")).toBe(true);
+  expect(r.draft).toBeTruthy();
+});

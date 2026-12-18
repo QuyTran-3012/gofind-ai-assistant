@@ -95,6 +95,23 @@ function latestDraft(): { listing_id: string; draft: string } | null {
   }
   return null;
 }
+/** A request paused by a criteria conflict: its steps and date run once the user picks a value. */
+type Held = Pick<Understanding, "steps" | "when" | "limit">;
+function heldKey(): string {
+  const s = getSettings();
+  return `held:${s.sessionId}:${userId(s)}`;
+}
+function hold(request: Held | null): void {
+  if (request)
+    db()
+      .prepare("INSERT INTO kv (key, json) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET json = excluded.json")
+      .run(heldKey(), JSON.stringify(request));
+  else db().prepare("DELETE FROM kv WHERE key = ?").run(heldKey());
+}
+function held(): Held | null {
+  const row = db().prepare("SELECT json FROM kv WHERE key = ?").get(heldKey()) as { json: string } | undefined;
+  return row ? (JSON.parse(row.json) as Held) : null;
+}
 function output<T>(l: Loaded, tool: string): T | null {
   const step = l.plan.subtasks.find((t) => t.allowed_tools.includes(tool));
   return step ? ((l.state.steps[step.id]?.output as T) ?? null) : null;
@@ -703,7 +720,20 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
       if (c.type === "recreate") return done(await recreate(c.confirmation_id, epoch, b));
       if (c.type === "brief") {
         const ops = c.ops.map((op) => ({ ...op, quote: "Chọn tiêu chí", inferred: false })) as Op[];
-        const u: Understanding = { source: "rules", ops, steps: ["search"], when: null, ref: null, unclear: [] };
+        // Once no conflict is left, the request that the conflict paused carries on with its own steps.
+        const paused = open ? null : held();
+        const settled = !Object.values(applyOps(b, ops, context(turn)).brief).some((x) => x.conflict);
+        const resume = paused && settled ? paused : null;
+        if (resume) hold(null);
+        const u: Understanding = {
+          source: "rules",
+          ops,
+          steps: resume?.steps ?? ["search"],
+          when: resume?.when ?? null,
+          ...(resume?.limit ? { limit: resume.limit } : {}),
+          ref: null,
+          unclear: [],
+        };
         const l = await begin(u, randomUUID(), turn, epoch, open);
         b = loadBrief(uid, s.now);
         return done(replyFor(epoch, l, b, { searched: true }));
@@ -743,6 +773,8 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
     }
     const text = safeText(input.text, undefined, listingPhoneRedactor());
     saveMessage("user", { text }, turn, epoch);
+    // A new message replaces any request that an earlier conflict question paused.
+    hold(null);
     const folded = fold(text);
     const echo = draftEcho(text);
     if (echo)
@@ -937,12 +969,6 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
       const l = await begin(u, planId, turn, epoch, open, u.ref !== null ? (selected ?? null) : null);
       return respond(replyFor(epoch, l, loadBrief(uid, s.now), { searched: true, unclear: u.unclear }));
     }
-    if (applied.conflicts.some((key) => u.ops.some((op) => op.key === key))) {
-      assertEpoch(epoch);
-      saveBrief(uid, applied.brief);
-      return respond(replyFor(epoch, null, applied.brief, { searched: true, unclear: u.unclear, limit: u.limit }));
-    }
-    if (open) closePlan(open.plan.plan_id, epoch);
     // An ambiguous reference or missing essential criterion may search, but cannot propose a commitment.
     const blocked =
       applied.brief.areas.status === "missing" ||
@@ -955,6 +981,13 @@ export function handleTurn(input: { text: string } | { choice: Choice }): Promis
       ? { ...u, steps: u.steps.filter((x) => x !== "book_viewing" && x !== "send_message") }
       : u;
     if (!understood.steps.length) understood.steps = ["search"];
+    if (applied.conflicts.some((key) => u.ops.some((op) => op.key === key))) {
+      assertEpoch(epoch);
+      saveBrief(uid, applied.brief);
+      hold({ steps: understood.steps, when: u.when, ...(u.limit ? { limit: u.limit } : {}) });
+      return respond(replyFor(epoch, null, applied.brief, { searched: true, unclear: u.unclear, limit: u.limit }));
+    }
+    if (open) closePlan(open.plan.plan_id, epoch);
     // Sending without a rank or new criteria means the draft already shown, not the top-ranked home.
     const drafted =
       u.ref === null && !searches && !u.ops.length && understood.steps.includes("send_message") ? latestDraft() : null;

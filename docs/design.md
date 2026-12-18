@@ -146,7 +146,7 @@ GoFind: [Thẻ xác nhận: căn · địa chỉ · giá · 15:00 thứ 7 19/12]
 - Câu có từ phủ định hoặc từ bỏ ("không", "đừng", "khỏi", "bỏ") không bao giờ được coi là luật code đã hiểu trọn, nên luôn đưa cho planner. Ở chế độ mock, hoặc khi model lỗi, hệ thống bỏ phần bị phủ định, dùng phần còn lại và hỏi lại.
 - "8-10 triệu" ghi cả `budget_min` và `budget_max`. Câu nhiều ý thành nhiều thao tác, áp dụng cùng lúc.
 
-Trong lúc chờ giải quyết mâu thuẫn ngân sách, hệ thống tìm theo mức thấp hơn và nói mức cao hơn có thêm bao nhiêu căn. Với khu vực ("Gò Vấp thì sao?"), tìm thử khu vực mới rồi hỏi "thêm vào" hay "đổi hẳn".
+Trong lúc chờ giải quyết mâu thuẫn ngân sách, hệ thống tìm theo mức thấp hơn và nói mức cao hơn có thêm bao nhiêu căn. Câu gây mâu thuẫn chưa chạy kế hoạch: các bước còn lại của câu (đặt lịch, soạn tin) và ngày yêu cầu được giữ theo phiên, và chạy tiếp khi người dùng đã chọn xong mọi mâu thuẫn. Gõ tin mới thì bỏ phần đang giữ. Với khu vực ("Gò Vấp thì sao?"), tìm thử khu vực mới rồi hỏi "thêm vào" hay "đổi hẳn".
 
 **Câu ngắn**
 - "Căn thứ 2 đi": lấy từ danh sách vừa hiện. Danh sách thuộc phiên trước thì nêu tên căn và hỏi lại; số thứ tự vượt quá danh sách thì hỏi, kèm các căn đang có.

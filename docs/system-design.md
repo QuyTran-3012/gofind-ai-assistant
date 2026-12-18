@@ -161,7 +161,7 @@ stateDiagram-v2
   inferred --> missing: xóa
 ```
 
-`inferred` không bao giờ tự thành `confirmed` theo thời gian. Ở `conflict`, giá trị cũ vẫn được dùng để tìm cho tới khi người dùng chọn.
+`inferred` không bao giờ tự thành `confirmed` theo thời gian. Ở `conflict`, giá trị cũ vẫn được dùng để tìm cho tới khi người dùng chọn. Các bước và ngày của câu gây mâu thuẫn được giữ trong bảng `kv` theo phiên; khi không còn tiêu chí nào ở `conflict`, lựa chọn cuối cùng chạy tiếp các bước đó. Tin nhắn mới xóa phần đang giữ.
 
 ## 5. Dữ liệu
 
