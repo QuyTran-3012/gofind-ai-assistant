@@ -49,7 +49,7 @@ Khi chưa cấu hình model, giao diện ghi **Chế độ mock: chưa có model
 
 Bấm **Model · Chưa cấu hình** (sau khi lưu là **Model · Đã cấu hình**) để mở **Cấu hình Model**:
 
-1. Nhập **Base URL** của API tương thích OpenAI Chat Completions (gồm tiền tố đường dẫn như `/v1`, nếu nhà cung cấp dùng nó), **Tên model** chính xác và **API key (để trống nếu giữ key hiện tại)**. Backend gọi `{Base URL}/chat/completions`.
+1. Nhập **Base URL** của API tương thích OpenAI Chat Completions (gồm tiền tố đường dẫn như `/v1`, nếu nhà cung cấp dùng nó), **Tên model** chính xác và **API key (để trống nếu muốn giữ key cũ)**. Backend gọi `{Base URL}/chat/completions`.
 2. Bấm **Lưu cấu hình**, hoặc **Kiểm tra kết nối** để lưu và gửi request kiểm tra. Lần kiểm tra cũng tính token và xuất hiện trong nhật ký.
 3. Key gõ vào được che; sau khi gửi ô nhập được xóa, server chỉ báo có key hay chưa, không hiện lại key. Key chỉ giữ trong RAM, mất khi Reset hoặc restart; **Xóa key** xóa key hiện tại nhưng giữ URL và tên model. Đổi Base URL không mang key cũ sang địa chỉ mới: nhập lại key nếu dịch vụ mới cần.
 
@@ -93,7 +93,7 @@ JSON có đối tượng gốc chứa `listings` (bắt buộc) và `places` (t�
 }
 ```
 
-`id`, `title`, `area`, `contact.owner_id`, `contact.name`, `contact.phone`, `status` là chuỗi không rỗng; mã tin và mã chủ không được chứa số điện thoại. `address_hint` mặc định rỗng; `description` có thể thiếu hoặc null. `price_vnd` là số nguyên từ 1.000.000 đến 200.000.000 VND/tháng; `bedrooms` là số nguyên không âm; `size_m2` dương; tọa độ là số, vĩ độ trong [-90, 90], kinh độ trong [-180, 180]. `pet_policy` nhận `none`, `cat_ok`, `dog_ok`, `all_ok`, `unknown`. Chỉ `status: "active"` vào tìm kiếm.
+`id`, `title`, `area`, `contact.owner_id`, `contact.name`, `contact.phone`, `status` là chuỗi không rỗng; mã tin và mã chủ không được chứa số điện thoại. `address_hint` mặc định rỗng; `description` có thể thiếu hoặc null. `price_vnd` là số nguyên dương, đơn vị VND/tháng (giá dạng chuỗi như `"11tr"` bị bỏ qua); `bedrooms` là số nguyên không âm; `size_m2` dương; tọa độ là số, vĩ độ trong [-90, 90], kinh độ trong [-180, 180]. `pet_policy` nhận `none`, `cat_ok`, `dog_ok`, `all_ok`, `unknown`. Chỉ `status: "active"` vào tìm kiếm.
 
 `price_updated_at` dùng ngày `YYYY-MM-DD` (cũng nhận datetime ISO); `posted_at` nhận ngày hoặc datetime ISO; `viewing_slots` là mảng datetime ISO, có thể rỗng. Nên ghi rõ `+07:00` như ví dụ; datetime không múi giờ được hiểu theo UTC+7. Giá cập nhật cũ hơn 30 ngày theo đồng hồ ứng dụng được đánh dấu cũ. Mỗi địa điểm cần `id`, `name`, `lat`, `lng`; `aliases` là mảng chuỗi, mặc định rỗng. Quãng đường tính từ tọa độ, không gọi bản đồ; địa điểm ngoài `places` được báo chưa có dữ liệu.
 
@@ -156,11 +156,13 @@ npm run e2e
 
 ### Test e2e theo yêu cầu của đề
 
-`npm run e2e:assignment` kiểm tra các yêu cầu trong đề (Search Brief, làm trước khi hỏi, dữ liệu bẩn, cổng xác nhận, che số điện thoại, lời chèn lệnh, kế hoạch và token, công cụ chấm, key chỉ ở RAM, nhật ký token). Test tự build app, chạy ở cổng 3197 với thư mục dữ liệu tạm và dùng model giả, nên không cần key, không gọi mạng và không đụng app đang chạy. Cần Google Chrome.
+`npm run e2e:assignment` kiểm tra các yêu cầu trong đề (Search Brief, làm trước khi hỏi, dữ liệu bẩn, cổng xác nhận, che số điện thoại, lời chèn lệnh, kế hoạch và token, công cụ chấm, key chỉ ở RAM, nhật ký token, câu ngắn như "căn thứ 2", câu ngoài phạm vi, và các cổng loại 1, 2, 3, 4, 6). Test tự build app, chạy ở cổng 3197 với thư mục dữ liệu tạm và dùng model giả, nên không cần key, không gọi mạng và không đụng app đang chạy. Cần Google Chrome.
 
 ```sh
 npm run e2e:assignment
 ```
+
+## Xử lý sự cố
 
 - Không mở được trang: xem `docker compose ps` và `docker compose logs app`, chờ build/khởi động xong; kiểm tra đúng cổng đã chọn. Cổng bận thì dùng `PORT=3100`, không dừng ứng dụng khác.
 - API báo 403: mở qua `localhost` hoặc `127.0.0.1`, không dùng IP LAN hay tên miền khác.
@@ -171,4 +173,12 @@ npm run e2e:assignment
 
 ## Kết quả và kết luận
 
-Bộ 30 câu đã đạt ngưỡng trên một model thật (`gpt-6.2-sol`, 2026-12-17), nhưng kết quả đổi giữa các lượt chạy và model khác có thể cho số khác. Kết quả mock không thay thế kết quả model thật.
+- Nhiệm vụ mẫu với model thật (`gpt-4.1-mini`): 1 lần gọi model ở bước S0, tổng 450 token trên ngân sách 2.500; các bước còn lại chạy bằng code.
+- Bộ đánh giá 30 câu đạt ngưỡng trên `gpt-6.2-sol` ngày 2026-12-17. Bộ mở rộng 46 câu đo qua một cổng trung gian ngày 2026-12-18 đúng 46/46 hành động và brief, nhưng 20/46 câu vượt ngân sách token, phần lớn do cổng chèn prompt ẩn. Chi tiết và giới hạn ở [DECISIONS.md](DECISIONS.md).
+- Kết quả đổi giữa các lượt chạy, model khác có thể cho số khác. Kết quả mock không thay thế kết quả model thật.
+
+## Tài liệu
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): tổng quan, cách đáp ứng từng yêu cầu (nhớ user, làm trước, hỏi đúng chỗ, kế hoạch, tiết kiệm token), hướng nâng cấp, kế hoạch JSON và nhật ký token của nhiệm vụ mẫu.
+- [DECISIONS.md](DECISIONS.md): giả định, quyết định, số đo, cách dùng AI và phần còn thiếu.
+- [docs/](docs/): quy trình làm việc, gồm thiết kế, kế hoạch 16 task, hai bản review, nhật ký skill và sơ đồ chi tiết.

@@ -160,3 +160,4 @@ Skill nào đã tạo hoặc sửa file nào trong project này. Thêm dòng m�
 | 2026-12-18 | `superpowers:systematic-debugging` | Claude | [src/components/chat.tsx](../src/components/chat.tsx) | Sửa | Ô nhập chat trống ngay khi bấm Gửi thay vì đợi trả lời; gửi lỗi thì trả chữ lại ô |
 | 2026-12-18 | Không dùng skill | Claude | [e2e/assignment/assignment.spec.ts](../e2e/assignment/assignment.spec.ts) | Sửa | Thêm e2e ô nhập chat: trống ngay khi gửi, trả lại chữ khi gửi lỗi |
 | 2026-12-18 | Không dùng skill | Claude | [DECISIONS.md](../DECISIONS.md) | Sửa | Cập nhật kết quả Playwright theo đề 45/45 |
+| 2026-12-18 | Không dùng skill | Claude | [README.md](../README.md) | Sửa | Khớp nhãn ô key và quy tắc giá với code; thêm e2e mới, mục Xử lý sự cố, số đo mới nhất và mục Tài liệu |
