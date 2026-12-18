@@ -83,7 +83,7 @@ Nhật ký quyết định của GoFind AI Assistant: giả định, quyết đ�
 ## Kiểm tra bản nộp, ngày 2026-12-18
 
 - Vitest đạt 1.533/1.533; test ngày giờ đạt 222/222 ở cả hai múi giờ UTC và America/New_York. Typecheck và lint đạt.
-- Playwright theo đề (model giả, server riêng) đạt 43/43, gồm một test cho mỗi chức năng bắt buộc 1–7 và cho các cổng loại 1, 2, 3, 4 và 6.
+- Playwright theo đề (model giả, server riêng) đạt 45/45, gồm một test cho mỗi chức năng bắt buộc 1–7, cho các cổng loại 1, 2, 3, 4 và 6, và cho ô nhập chat (trống ngay khi gửi, trả lại chữ khi gửi lỗi).
 - Docker từ gói nộp sạch: `docker compose build --no-cache` rồi `docker compose up -d`. Build khoảng 1 phút khi image `node:22-slim` đã có sẵn trên máy. Container báo healthy và chạy được câu mẫu ở chế độ mock. Search Brief còn sau `docker compose restart`, log không có số điện thoại đầy đủ.
 - Nhiệm vụ mẫu chạy qua giao diện với model thật (`gpt-4.1-mini`, endpoint tương thích OpenAI) tới bước xác nhận đặt lịch. Chỉ có 1 lần gọi model (planner, S0): 333 token vào, 117 token ra, tổng 450 trên ngân sách 2.500. S1–S8 chạy bằng code. Số token lấy từ `usage` của nhà cung cấp, và nhật ký không chứa key.
 

@@ -686,6 +686,37 @@ test.describe("Cổng loại", () => {
   });
 });
 
+test.describe("Ô nhập chat", () => {
+  test("bấm Gửi thì ô nhập trống ngay, không đợi trả lời", async ({ app, page }) => {
+    const text = "Phòng ở Bình Thạnh dưới 8 triệu";
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/chat", async (route) => {
+      await held;
+      await route.continue();
+    });
+    const input = page.getByLabel("Tin nhắn của bạn");
+    await input.fill(text);
+    await app.button("Gửi").click();
+    await expect(page.locator(".message.user").last()).toContainText(text);
+    await expect(input).toHaveValue("");
+    const answered = page.waitForResponse((r) => r.url().endsWith("/api/chat"));
+    release();
+    expect((await answered).ok()).toBe(true);
+    await expect(app.button("Phiên mới")).toBeEnabled();
+    await expect(input).toHaveValue("");
+  });
+  test("gửi lỗi thì chữ trở lại ô nhập để gửi lại", async ({ app, page }) => {
+    const text = "Phòng ở Bình Thạnh dưới 8 triệu";
+    await page.route("**/api/chat", (route) => route.abort());
+    const input = page.getByLabel("Tin nhắn của bạn");
+    await input.fill(text);
+    await app.button("Gửi").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(input).toHaveValue(text);
+  });
+});
+
 test("ANSWERS đủ cho câu mẫu", () => {
   expect(ANSWERS[SAMPLE]?.ops).toHaveLength(6);
 });

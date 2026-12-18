@@ -157,3 +157,6 @@ Skill nào đã tạo hoặc sửa file nào trong project này. Thêm dòng m�
 | 2026-12-18 | Không dùng skill | Claude | [docs/design-review.md](design-review.md) | Sửa | Link tới file không nộp thành chữ thường |
 | 2026-12-18 | Không dùng skill | Claude | [docs/implementation-plan-review.md](implementation-plan-review.md) | Sửa | Link tới file không nộp thành chữ thường |
 | 2026-12-18 | Không dùng skill | Claude | [docs/skill-log.md](skill-log.md) | Sửa | Link tới file không nộp thành chữ thường |
+| 2026-12-18 | `superpowers:systematic-debugging` | Claude | [src/components/chat.tsx](../src/components/chat.tsx) | Sửa | Ô nhập chat trống ngay khi bấm Gửi thay vì đợi trả lời; gửi lỗi thì trả chữ lại ô |
+| 2026-12-18 | Không dùng skill | Claude | [e2e/assignment/assignment.spec.ts](../e2e/assignment/assignment.spec.ts) | Sửa | Thêm e2e ô nhập chat: trống ngay khi gửi, trả lại chữ khi gửi lỗi |
+| 2026-12-18 | Không dùng skill | Claude | [DECISIONS.md](../DECISIONS.md) | Sửa | Cập nhật kết quả Playwright theo đề 45/45 |

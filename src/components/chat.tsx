@@ -108,11 +108,15 @@ export function Chat({
     if (!text.trim() || busy) return;
     const sent = text;
     setError("");
+    // Clear at once, like the message bubble; on failure put the text back unless the user typed something new.
+    setText("");
     setSending({ text: sent, base: state.messages.length });
+    let ok = false;
     try {
-      if (await send({ text: sent }, setError)) setText((current) => (current === sent ? "" : current));
+      ok = await send({ text: sent }, setError);
     } finally {
       setSending(null);
+      if (!ok) setText((current) => (current === "" ? sent : current));
     }
   }
   return (
